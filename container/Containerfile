@@ -1,0 +1,27 @@
+# Rocky Linux 9 builder image for the Lustre client (client-only).
+#
+# The image has the toolchain and the build dependencies. It does not have
+# kernel-devel: build-inside.sh installs the kernel packages at build time,
+# pinned to the target kernel. Thus one image serves all 9.x kernels.
+#
+# The build context is this directory (container/).
+
+ARG BASE_IMAGE=docker.io/rockylinux/rockylinux:9.9
+FROM ${BASE_IMAGE}
+
+# Keep this list in sync with DEPS in ../build.sh (mock engine).
+RUN dnf -y install dnf-plugins-core \
+ && dnf config-manager --set-enabled crb \
+ && dnf -y install \
+      rpm-build make gcc libtool automake autoconf pkgconf-pkg-config \
+      git flex bison patch which perl bc \
+      kernel-rpm-macros kernel-abi-stablelists createrepo_c \
+      libyaml-devel libnl3-devel libmount-devel libselinux-devel \
+      elfutils-libelf-devel python3-devel systemd-devel \
+      keyutils-libs-devel krb5-devel openssl-devel zlib-devel \
+ && dnf clean all
+
+COPY build-inside.sh /usr/local/bin/build-inside
+RUN chmod +x /usr/local/bin/build-inside
+
+ENTRYPOINT ["/usr/local/bin/build-inside"]
