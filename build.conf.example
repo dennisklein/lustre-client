@@ -1,0 +1,21 @@
+# Copy to ./build.conf to change the defaults (build.conf is git-ignored).
+# The environment and the command line options can also set these values.
+
+# --- Lustre source ---
+LUSTRE_GIT=https://github.com/lustre/lustre-release.git
+LUSTRE_REF=2.15.8               # tag, branch or commit
+# PATCH_DIR=                    # empty: apply no patches (e.g. LUSTRE_REF=b2_15)
+
+# --- sandbox ---
+ENGINE=mock                     # mock | podman
+MOCK_CONFIG=rocky-9-x86_64      # mock engine
+BASE_IMAGE=docker.io/rockylinux/rockylinux:9.9   # podman engine
+
+# --- target kernel ---
+# Use the exact kernel of the clients (uname -r). Empty: latest kernel in the
+# Rocky 9 repositories of the sandbox.
+KVER=5.14.0-741.36.1.el9_9.x86_64
+
+# --- paths ---
+# OUTPUT_DIR=./output
+# CACHE_DIR=./.cache

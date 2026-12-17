@@ -1,1 +1,3 @@
-/out/
+/.cache/
+/output/
+/build.conf
