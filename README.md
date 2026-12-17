@@ -12,7 +12,7 @@ Lustre client RPMs for Rocky Linux 9, built in a mock chroot on Fedora.
 
 Lustre 2.15.8 does not compile against RHEL/Rocky 9.8 and later kernels:
 these kernels rename `from_timer()` to `timer_container_of()`. The patch in
-`patches/` is the libcfs part of the upstream `b2_15` fix (LU-20071).
+`patches/` is the libcfs part of the upstream `b2_15` fix ([LU-20071](https://jira.whamcloud.com/browse/LU-20071)).
 
 ## Build on a Fedora host
 
