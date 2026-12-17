@@ -1,0 +1,73 @@
+From 4c8d025fe4edade8efdda23c7b31a6540b1eb715 Mon Sep 17 00:00:00 2001
+From: Jian Yu <yujian@whamcloud.com>
+Date: Thu, 4 Jun 2026 17:52:20 -0700
+Subject: [PATCH] LU-20071 libcfs: use timer_container_of() (RHEL 9.8+)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+This patch makes changes to support new RHEL 9.8 release
+for Lustre client.
+
+Linux commit v6.15-13744-g41cb08555c41
+  treewide, timers: Rename from_timer() to timer_container_of()
+Provide timer_container_of for older kernels when is not defined.
+
+Backport: libcfs part of b2_15 commit 4c8d025fe4ed
+("LU-20071 kernel: new kernel [RHEL 9.8 5.14.0-687.13.1.el9_8]").
+The lbuild, ChangeLog and server kernel target changes are dropped:
+the client build does not use them.
+
+Lustre-change: https://review.whamcloud.com/65431
+Lustre-commit: TBD (from a5288b6979f0c8cb1dd53e513b245035525e0f5c)
+
+Test-Parameters: trivial fstype=ldiskfs mdtcount=4 mdscount=2 \
+  clientdistro=el9.8 serverdistro=el8.10 testlist=sanity
+
+Test-Parameters: optional fstype=zfs mdtcount=4 mdscount=2 \
+  clientdistro=el9.8 serverdistro=el8.10 testlist=sanity
+
+Test-Parameters: optional fstype=ldiskfs mdtcount=4 mdscount=2 \
+  clientdistro=el9.8 serverdistro=el8.10 testgroup=full-dne-part-1
+
+Test-Parameters: optional fstype=ldiskfs mdtcount=4 mdscount=2 \
+  clientdistro=el9.8 serverdistro=el8.10 testgroup=full-dne-part-2
+
+Test-Parameters: optional fstype=ldiskfs mdtcount=4 mdscount=2 \
+  clientdistro=el9.8 serverdistro=el8.10 testgroup=full-dne-part-3
+
+Change-Id: I550b9425a6a4868a9f8f817d3e1e74068840df51
+Signed-off-by: Jian Yu <yujian@whamcloud.com>
+Signed-off-by: Fredrik Nyström <freny@nsc.liu.se>
+Reviewed-on: https://review.whamcloud.com/c/fs/lustre-release/+/65797
+Reviewed-by: Alex Deiter <adeiter@ddn.com>
+Tested-by: jenkins <devops@whamcloud.com>
+Tested-by: Maloo <maloo@whamcloud.com>
+Reviewed-by: Oleg Drokin <green@whamcloud.com>
+Reviewed-by: Shaun Tancheff <shaun@tancheff.com>
+---
+ libcfs/include/libcfs/linux/linux-time.h | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/libcfs/include/libcfs/linux/linux-time.h b/libcfs/include/libcfs/linux/linux-time.h
+index 4a61fe1143..786a453964 100644
+--- a/libcfs/include/libcfs/linux/linux-time.h
++++ b/libcfs/include/libcfs/linux/linux-time.h
+@@ -233,9 +233,13 @@ static inline unsigned long cfs_time_seconds(time64_t seconds)
+ #endif
+ 
+ #ifdef HAVE_TIMER_SETUP
++#ifndef timer_container_of
++#define timer_container_of(var, callback_timer, timer_fieldname) \
++	container_of(callback_timer, typeof(*var), timer_fieldname)
++#endif
+ #define cfs_timer_cb_arg_t struct timer_list *
+ #define cfs_from_timer(var, callback_timer, timer_fieldname) \
+-	from_timer(var, callback_timer, timer_fieldname)
++	timer_container_of(var, callback_timer, timer_fieldname)
+ #define cfs_timer_setup(timer, callback, data, flags) \
+ 	timer_setup((timer), (callback), (flags))
+ #define cfs_timer_cb_arg(var, timer_fieldname) (&(var)->timer_fieldname)
+-- 
+2.43.0
+
