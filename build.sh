@@ -34,13 +34,19 @@ trap 'rm -rf "$workdir"' EXIT
 log() { printf '\n==> %s\n' "$*"; }
 
 log "Fetch Lustre $LUSTRE_REF and apply patches"
-git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LUSTRE_REF" "$LUSTRE_GIT" "$workdir/src"
+# fetch + checkout instead of "clone --branch": works for tags and branches
+# without warnings about annotated tags.
+git init --quiet "$workdir/src"
+git -C "$workdir/src" fetch --quiet --depth 1 "$LUSTRE_GIT" "$LUSTRE_REF"
+git -C "$workdir/src" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
 shopt -s nullglob
 patches=("$topdir"/patches/*.patch)
 shopt -u nullglob
 if ((${#patches[@]})); then
+	# Throw-away commits: ignore the user's signing and hook settings.
 	git -C "$workdir/src" \
 		-c user.name=lustre-client-build -c user.email=build@localhost \
+		-c commit.gpgsign=false -c core.hooksPath=/dev/null \
 		am --quiet "${patches[@]}"
 fi
 git -C "$workdir/src" log --oneline -n $((${#patches[@]} + 1))
