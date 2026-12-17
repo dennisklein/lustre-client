@@ -16,7 +16,7 @@ set -euo pipefail
 
 topdir=$(cd "$(dirname "$0")" && pwd)
 
-: "${LUSTRE_GIT:=https://git.whamcloud.com/fs/lustre-release.git}"
+: "${LUSTRE_GIT:=https://github.com/lustre/lustre-release.git}"
 : "${LUSTRE_REF:=v2_15_8}"
 : "${KERNEL_VERSION:=5.14.0-741.36.1.el9_9.x86_64}"
 : "${MOCK_CONFIG:=rocky-9-x86_64}"
